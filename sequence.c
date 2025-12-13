@@ -26,6 +26,7 @@
 #include <string.h>
 #include <sysexits.h>
 #include <unistd.h>
+#include <sys/file.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 
@@ -44,6 +45,8 @@ static struct option long_options[] =
     {"ignore", no_argument, NULL, 'i'},
     {"print", no_argument, NULL, 'p'},
     {"syslog", required_argument, NULL, 's'},
+    {"lock", required_argument, NULL, 'l'},
+    {"xlock", required_argument, NULL, 'x'},
     {"help", no_argument, NULL, 'h'},
     {"version", no_argument, NULL, 'v'},
     {NULL, 0, NULL, 0}
@@ -68,7 +71,7 @@ static int help(const char *name, const char *msg, int code)
             "  %s - Run all executables in a directory in sequence.\n"
             "\n"
             "SYNOPSIS\n"
-            "  %s [-0] [-b dir] [-i] [-p] [-s facility.level] [-v] [-h] directory [options]\n"
+            "  %s [-0] [-b dir] [-i] [-l dir] [-p] [-s facility.level] [-v] [-h] directory [options]\n"
             "\n"
             "DESCRIPTION\n"
             "\n"
@@ -87,6 +90,10 @@ static int help(const char *name, const char *msg, int code)
             "  -b, --base dir    Directory is relative to this base directory.\n"
             "\n"
             "  -i, --ignore  Ignore non executable files. See the note below.\n"
+            "\n"
+            "  -l, --lock dir    File or directory to be locked with a shared flock.\n"
+            "\n"
+            "  -x, --xlock dir    File or directory to be locked with an exclusive flock.\n"
             "\n"
             "  -p, --print   Print the name of executables rather than execute.\n"
             "\n"
@@ -197,7 +204,9 @@ int main (int argc, char **argv)
     const char *name = argv[0];
     const char *basename = NULL;
     const char *dirname;
-    int c, status = 0, zero = 0, ignore = 0, print = 0, slog = 0, bfd, dfd;
+    const char *lockname = NULL;
+    const char *xlockname = NULL;
+    int c, status = 0, zero = 0, ignore = 0, print = 0, slog = 0, bfd, dfd, lfd, xfd;
 
     int facility = 0, level = 0;
 
@@ -208,7 +217,7 @@ int main (int argc, char **argv)
 
     const char **names = malloc(sizeof(const char *) * size);
 
-    while ((c = getopt_long(argc, argv, "0b:ips:hv", long_options, NULL)) != -1) {
+    while ((c = getopt_long(argc, argv, "0b:ips:l:x:hv", long_options, NULL)) != -1) {
 
         switch (c)
         {
@@ -263,6 +272,38 @@ int main (int argc, char **argv)
 
             break;
         }
+        case 'l':
+
+            lfd = open(optarg, O_RDONLY);
+            if (lfd == -1) {
+                fprintf(stderr, "%s: Could not open '%s': %s\n", name,
+                        optarg, strerror(errno));
+                return EXIT_FAILURE;
+            }
+
+            if (flock(lfd, LOCK_SH)) {
+                fprintf(stderr, "%s: Could not shared flock '%s': %s\n", name,
+                        optarg, strerror(errno));
+                return EXIT_FAILURE;
+            }
+
+            break;
+        case 'x':
+
+            xfd = open(optarg, O_RDONLY);
+            if (xfd == -1) {
+                fprintf(stderr, "%s: Could not open '%s': %s\n", name,
+                        optarg, strerror(errno));
+                return EXIT_FAILURE;
+            }
+
+            if (flock(xfd, LOCK_EX)) {
+                fprintf(stderr, "%s: Could not exclusive flock '%s': %s\n", name,
+                        optarg, strerror(errno));
+                return EXIT_FAILURE;
+            }
+
+            break;
         case 'h':
             return help(name, NULL, 0);
 
