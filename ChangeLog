@@ -1,6 +1,9 @@
 
 Changes with v1.2.1
 
+  *) Swap strncpy for memcpy where the trailing nul is not
+     needed. [Graham Leggett]
+
   *) Remove unused variables. [Graham Leggett]
 
   *) Remove unused autoconf macros. [Graham Leggett]

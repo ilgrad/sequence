@@ -166,7 +166,7 @@ static int syslog_decode(const char *name, const CODE *codetab)
     return -1;
 }
 
-static char *syslog_details(const char *name, const CODE *codetab)
+static char *syslog_details(const CODE *codetab)
 {
     const CODE *c;
 
@@ -186,11 +186,10 @@ static char *syslog_details(const char *name, const CODE *codetab)
 
     for (c = codetab; c->c_name; c++) {
         if (c != codetab) {
-            strncpy(s, ",", 1);
-            s++;
+            *s++ = ',';
         }
         size_t l = strlen(c->c_name);
-        strncpy(s, c->c_name, l);
+        memcpy(s, c->c_name, l);
         s += l;
     }
 
@@ -244,7 +243,7 @@ int main (int argc, char **argv)
 
                 facility = syslog_decode(optarg, facilitynames);
                 if (facility < 0) {
-                    char *facilities = syslog_details(name, facilitynames);
+                    char *facilities = syslog_details(facilitynames);
                     fprintf(stderr, "%s: Unknown facility '%s': %s\n",
                             name, optarg, facilities);
                     free(facilities);
@@ -259,7 +258,7 @@ int main (int argc, char **argv)
 
             level = syslog_decode(optarg, prioritynames);
             if (level < 0) {
-                char *priorities = syslog_details(name, prioritynames);
+                char *priorities = syslog_details(prioritynames);
                 fprintf(stderr, "%s: Unknown priority %s: %s\n",
                         name, optarg, priorities);
                 free(priorities);
