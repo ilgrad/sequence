@@ -1,4 +1,8 @@
 
+Changes with v1.2.1
+
+  *) Remove unused autoconf macros. [Graham Leggett]
+
 Changes with v1.2.0
 
   *) Add shared and exclusive locks. [Graham Leggett]
