@@ -1,6 +1,9 @@
 
 Changes with v1.2.1
 
+  *) Make sure the debug messages accurately reflect exit
+     statuses. [Graham Leggett]
+
   *) Swap strncpy for memcpy where the trailing nul is not
      needed. [Graham Leggett]
 

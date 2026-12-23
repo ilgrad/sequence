@@ -539,19 +539,23 @@ int main (int argc, char **argv)
                 /* process non success exit */
                 else if (WIFEXITED(status)) {
 
-                    fprintf(stderr, "%s: %s returned %d\n", name,
-                            argv[optind], status);
+                    int ret = WEXITSTATUS(status);
 
-                    return WEXITSTATUS(status);
+                    fprintf(stderr, "%s: %s returned %d\n", name,
+                            argv[optind], ret);
+
+                    return ret;
                 }
 
                 /* process received a signal */
                 else if (WIFSIGNALED(status)) {
 
-                    fprintf(stderr, "%s: %s signaled %d\n", name,
-                            argv[optind], status);
+                    int ret = WTERMSIG(status);
 
-                    return WTERMSIG(status) + 128;
+                    fprintf(stderr, "%s: %s signaled %d (%s)\n", name,
+                            argv[optind], ret, strsignal(ret));
+
+                    return ret + 128;
                 }
 
                 /* otherwise weirdness, just leave */

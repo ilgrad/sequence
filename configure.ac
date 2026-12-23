@@ -13,6 +13,7 @@ AC_PROG_CC
 
 
 # Checks for typedefs, structures, and compiler characteristics.
+AC_USE_SYSTEM_EXTENSIONS
 AC_TYPE_PID_T
 AC_TYPE_SIZE_T
 
