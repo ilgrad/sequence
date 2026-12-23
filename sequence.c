@@ -204,8 +204,6 @@ int main (int argc, char **argv)
     const char *name = argv[0];
     const char *basename = NULL;
     const char *dirname;
-    const char *lockname = NULL;
-    const char *xlockname = NULL;
     int c, status = 0, zero = 0, ignore = 0, print = 0, slog = 0, bfd, dfd, lfd, xfd;
 
     int facility = 0, level = 0;

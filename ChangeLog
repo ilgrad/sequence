@@ -1,6 +1,8 @@
 
 Changes with v1.2.1
 
+  *) Remove unused variables. [Graham Leggett]
+
   *) Remove unused autoconf macros. [Graham Leggett]
 
 Changes with v1.2.0
